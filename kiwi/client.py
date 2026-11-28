@@ -200,7 +200,7 @@ class KiwiSDRStreamBase(object):
                 password = '#'
             self._send_message('SET auth t=%s p=%s ipl=%s' % (client_type, password, tlimit_password))
         else:
-            self._send_message('SET auth t=%s p=%s' % (client_type, password))
+            self._send_message('SET auth t=%s p=%s' % ('prot' if password != '' else client_type, password))
 
     def set_name(self, name):
         self._send_message('SET ident_user=%s' % (name))
