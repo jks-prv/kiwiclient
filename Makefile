@@ -210,6 +210,11 @@ modes:
 	$(KREC) $(HP) $(F_PB) -m qam --tlimit=10 --log_level debug
 
 
+# protected channels
+prot:
+	$(KREC) $(HP) $(F_PB) --tlimit=60 --pw=up --nolocal --log-level=debug
+
+
 # squelch
 SQ_F_PB = -f 10000 -m cw
 #SQ_F_PB = -f 4037.5 -m usb
@@ -428,7 +433,8 @@ no-user:
 	$(KREC) $(HP) --no-api --user=none $(BAD)
 sec:
 	$(KREC) $(HP) $(F_PB) --tlimit=15 --nolocal --log-level=debug
-
+ext-only:
+	$(KREC) $(HP) --ext ale_2g --test-mode --no-sound --log_level=debug --tlimit=30
 
 # IQ file with GPS timestamps
 
@@ -442,8 +448,9 @@ gps2:
 P_ALE = -f 2784 -m usb -L 300 -H 2700 --station=ALE --resample 8000 
 
 ale:
-	$(KREC) $(HP) $(P_ALE) --log_level debug --tlimit=5
+#	$(KREC) $(HP) $(P_ALE) --log_level debug --tlimit=5
 #	$(KREC) $(HP) $(P_ALE) --log_level=debug --tlimit=5 --test-mode --ext ale_2g --snd --wf --z 5
+	$(KREC) $(HP) $(P_ALE) --log_level=debug --tlimit=30 --test-mode --ext ale_2g --snd
 
 
 # kiwiclientd

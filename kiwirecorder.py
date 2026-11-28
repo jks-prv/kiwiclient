@@ -1356,6 +1356,10 @@ def main():
                       dest='sound',
                       action='store_true', default=False,
                       help='Also process sound data when in waterfall or S-meter mode (sound connection options above apply)')
+    group.add_option('--no-sound',
+                      dest='no_sound',
+                      action='store_true', default=False,
+                      help='Never make a sound connection')
     group.add_option('--camp', '--camp-chan',
                       dest='camp_chan',
                       type='int', default=-1,
@@ -1654,7 +1658,7 @@ def main():
     multiple_connections,options = options_cross_product(options)
 
     snd_recorders = []
-    if not gopt.netcat and (not gopt.waterfall or (gopt.waterfall and gopt.sound)):
+    if not gopt.no_sound and not gopt.netcat and (not gopt.waterfall or (gopt.waterfall and gopt.sound)):
         for i,opt in enumerate(options):
             opt.multiple_connections = multiple_connections
             opt.idx = i
