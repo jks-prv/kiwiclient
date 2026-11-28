@@ -20,6 +20,7 @@ from mod_pywebsocket import util
 _TIMEOUT_SEC = 10
 _UNDEFINED_PORT = -1
 
+_USER_AGENT = 'User-Agent: kiwiclient\r\n'
 _UPGRADE_HEADER = 'Upgrade: websocket\r\n'
 _UPGRADE_HEADER_HIXIE75 = 'Upgrade: WebSocket\r\n'
 _CONNECTION_HEADER = 'Connection: Upgrade\r\n'
@@ -268,6 +269,7 @@ class ClientHandshakeProcessor(ClientHandshakeBase):
 
         fields = []
         fields.append(_format_host_header(self._host, self._port, False))
+        fields.append(_USER_AGENT)
         fields.append(_UPGRADE_HEADER)
         fields.append(_CONNECTION_HEADER)
         if self._origin is not None:
