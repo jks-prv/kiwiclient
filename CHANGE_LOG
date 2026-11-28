@@ -2,6 +2,13 @@ CHANGE_LOG
 
 For the Github commit log see here: github.com/jks-prv/kiwiclient/commits/master
 
+v1.12  November 29, 2026
+    When a password is used request a protected channel. So as not to incorrectly deplete the
+    number of public channels. (thanks Rob / WsprDaemon)
+    
+    Add --no-sound option for use with ext only conns.
+
+
 v1.11  August 3, 2026
     kiwiclientd: Github PR #162 "fix excessive audio latency" from Rik van Riel (thanks!)
         The audio latency issue took a long time to debug (apologies) because several different

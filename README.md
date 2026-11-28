@@ -1,8 +1,8 @@
-[updated 3 August 2026]
+[updated 29 November 2026]
 
 # KiwiClient
 
-This is the version v1.11 Python client for KiwiSDR. It allows you to:
+This is the version v1.12 Python client for KiwiSDR. It allows you to:
 
 * Receive data streams with audio samples, IQ samples, S-meter and waterfall data
 * Issue commands to the KiwiSDR
