@@ -1,4 +1,4 @@
-[updated 29 November 2026]
+[updated 13 December 2026]
 
 # KiwiClient
 
@@ -7,6 +7,12 @@ This is the version v1.12 Python client for KiwiSDR. It allows you to:
 * Receive data streams with audio samples, IQ samples, S-meter and waterfall data
 * Issue commands to the KiwiSDR
 * Edit Kiwi DX labels in the stored database (list, add, delete)
+
+The code was originally written by Dmitry Janushkevich in 2017, and has been extensively
+modified over the years by various contributors. It is used by many hobbyist and research projects
+including the Kiwi TDoA direction finding extension.
+
+See the COPYRIGHT and LICENSE files.
 
 ## Install
 
