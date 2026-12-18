@@ -114,6 +114,8 @@ class KiwiConnectionError(KiwiError):
     pass
 class KiwiTimeLimitError(KiwiError):
     pass
+class KiwiIpLimitError(KiwiTimeLimitError):
+    pass
 class KiwiServerTerminatedConnection(KiwiError):
     pass
 class KiwiUnknownModulation(KiwiError):
@@ -512,6 +514,15 @@ class KiwiSDRStream(KiwiSDRStreamBase):
                 raise KiwiConnectionError('%s: Another admin connection already open. Only one at a time allowed.' % self._options.server_host)
         if name == 'down':
             raise KiwiDownError('%s: server is down atm' % self._options.server_host)
+        if name == 'ip_limit':
+            # The server's 24 hour per-IP connection time limit has been reached. It
+            # refuses further connections from this IP until the 24 hours are up, and
+            # after five more attempts it adds the IP to its firewall blacklist.
+            # So stop here and do not reconnect.
+            mins, _, ip = urllib.unquote(value or '').partition(',')
+            msg = '%s: 24 hour connection time limit (%s min) reached for %s, not reconnecting' % (self._options.server_host, mins, ip)
+            logging.error(msg)
+            raise KiwiIpLimitError(msg)
         if name == 'camp_disconnect':
             raise KiwiCampError("%s: camped connection closed or doesn't exist" % self._options.server_host)
 
