@@ -114,6 +114,8 @@ class KiwiConnectionError(KiwiError):
     pass
 class KiwiTimeLimitError(KiwiError):
     pass
+class KiwiIpLimitError(KiwiTimeLimitError):
+    pass
 class KiwiServerTerminatedConnection(KiwiError):
     pass
 class KiwiUnknownModulation(KiwiError):
@@ -162,6 +164,7 @@ class KiwiSDRStreamBase(object):
         self._stream_name = which
         uri = '%s/%d/%s%s' % ('/wb' if self._options.wideband else '', self._options.ws_timestamp, which, '?camp' if self._camp_chan != -1 else '')
         
+        redirects = 0
         while True:
             logging.info('URL: %s:%s%s' % (host, port, uri))
             self._socket = socket.create_connection(address=(host, port), timeout=self._options.socket_timeout)
@@ -170,10 +173,27 @@ class KiwiSDRStreamBase(object):
             if status_code == '101':
                 break
             # handle HTTP redirection
+            # Limit and pace redirects: an unbounded loop with no delay sends
+            # several requests a second to the same server if it keeps redirecting.
+            try:
+                self._socket.close()
+            except Exception:
+                pass
+            redirects += 1
+            if redirects > 3:
+                raise Exception('too many HTTP redirects (last: %s)' % location)
             #logging.debug('redir location=%s' % location)
-            host = urllib.urlparse(location).hostname
+            u = urllib.urlparse(location)
+            if not u.hostname:
+                raise Exception('HTTP redirect without a host: %s' % location)
+            # take a new port only on the same host or the kiwisdr.com proxy, so a
+            # redirect cannot point the client at an arbitrary port elsewhere
+            if u.port and (u.hostname.lower() == str(host).lower() or u.hostname.lower().endswith('.kiwisdr.com')):
+                port = u.port
+            host = u.hostname
             #logging.debug('redir host=%s' % host)
-            logging.warn('HTTP %s redirect' % status_code)
+            logging.warn('HTTP %s redirect %d/3 to %s:%s, waiting 3 seconds' % (status_code, redirects, host, port))
+            time.sleep(3)
 
         request = ClientRequest(self._socket)
         request.ws_version = mod_pywebsocket.common.VERSION_HYBI13
@@ -494,6 +514,15 @@ class KiwiSDRStream(KiwiSDRStreamBase):
                 raise KiwiConnectionError('%s: Another admin connection already open. Only one at a time allowed.' % self._options.server_host)
         if name == 'down':
             raise KiwiDownError('%s: server is down atm' % self._options.server_host)
+        if name == 'ip_limit':
+            # The server's 24 hour per-IP connection time limit has been reached. It
+            # refuses further connections from this IP until the 24 hours are up, and
+            # after five more attempts it adds the IP to its firewall blacklist.
+            # So stop here and do not reconnect.
+            mins, _, ip = urllib.unquote(value or '').partition(',')
+            msg = '%s: 24 hour connection time limit (%s min) reached for %s, not reconnecting' % (self._options.server_host, mins, ip)
+            logging.error(msg)
+            raise KiwiIpLimitError(msg)
         if name == 'camp_disconnect':
             raise KiwiCampError("%s: camped connection closed or doesn't exist" % self._options.server_host)
 
